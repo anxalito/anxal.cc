@@ -8,28 +8,83 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
 * {margin-top: 0px;}
-body { background-color:#fccc00ff; font-family: Inter; margin: 20px;}
+body { background-color:#fccc00; font-family: Inter; margin: 20px;}
 a { text-decoration: none;  color: hsl(72, 10%, 10%);}
 
-.plh {position: sticky; top: 0; display: flex; justify-content: center; height: 100%;}
-.post { padding: 0px; display: flex; flex-direction: column; text-align: center; font-weight: 800; color: black; font-family: Inter, sans-serif; font-size: 30px; margin-top: 20px;}
+.plh {top: 0; display: flex; justify-content: center; height: 100%;}
+.post { padding: 0px; display: flex; flex-direction: column; text-align: center; font-weight: 800; color: black; font-family: Inter, sans-serif; font-size: 30px;}
+.mc-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 auto;
+    max-width: 380px;
+    border: 0px solid black;
+    color: #f2f6f2;
+    font: 15px/1.5I Inter ,system-ui, sans-serif;
+    background-color:#040c58ff;
+    margin-top: 30px;
+  }
 
+  .mc-status { color: #040c58ff; }
+  .mc-status.offline { color: #ff8585; }
+  .mc-players { color: #dbe7dc; }
 </style>
 </head>
 <body>
     
 <div class="plh">
-    <a href="index.html"><img style="width: 100%; max-width: 280px; height: auto;" src="https://raw.githubusercontent.com/anxalito/anxal.cc/refs/heads/main/img/karamoko1.png"></a>
+    <a href="index.html"><img style="width: 100%; max-width: 280px; height: auto;" src="karamoko.png"></a>
 </div>
 
 <div class="post">
     <a>karamoko.anxal.cc</a>
 </div>
 
-<div class="post">
-    <a style="font-weight: 600; font-size: 22pt">Forge 1.20.1</a>
-    <a style="font-weight: 600; font-size: 22pt">Whitelist</a>
-<a href="https://download1528.mediafire.com/rw9x0pu2g7bglxVeoysjqlM54r7rOIOwj769XeLeCzjLvec_RDzN9vf0_Iom7ScX545R1mca-uNkB6BTV2vjhWmF_1-Wqv8h4nnr8qwd1zU9iWzt7_AcYDXPIDOWR991vnORypPDmQ4JMWX83QB5Z-0u2X3FBEwf1uGOm6adLv0XF7A/3lf78r0jqf6t18g/mods.zip"><div style="border: 1px solid blue; max-width: 50%; height: fit-content; color:#fccc00ff; background-color: #040c58ff; margin: 0 auto; padding: 5px; margin-top: 15px;">Descargar mods</div></a>
+
+
+
+<div class="mc-card" id="mc-server">
+  <div class="mc-info">
+    <div style="width: fit-content; height: fit-content; background-color: #040c58ff; color: #fccc00; padding: 15px; font-size: larger;" class="mc-status" id="mc-status">Consultando servidor…</div>
+    <div style="width: fit-content; height: fit-content; background-color: #040c58ff; color: #fccc00; padding: 15px; font-size: larger;"class="mc-players" id="mc-players">Jugadores: — / —</div>
+  </div>
 </div>
+
+<a style="background-color: #040c58ff; display: flex; color: #fccc00; max-width: 380px;  justify-content: center; padding: 0px; font-size: 15px; font-weight: 500; margin: 0 auto; margin-top: 10px; padding-top: 5px; padding-bottom: 5px;">En mantenimiento hasta próximo aviso.</a>
+
+
+
+<script>
+  const server = "karamoko.anxal.cc";
+  const apiUrl = `https://api.mcsrvstat.us/3/${server}`;
+
+  fetch(apiUrl)
+    .then(response => {
+      if (!response.ok) throw new Error("Error");
+      return response.json();
+    })
+    .then(data => {
+      const status = document.getElementById("mc-status");
+      const players = document.getElementById("mc-players");
+
+      if (data.online) {
+        status.textContent = "● En línea";
+        players.textContent =
+          `Ahora jugando: ${data.players?.online ?? 0} / ${data.players?.max ?? 0}`;
+      } else {
+        status.textContent = "● Apagado";
+        status.classList.add("offline");
+        players.textContent = "Ahora jugando: — / —";
+      }
+    })
+    .catch(() => {
+      document.getElementById("mc-status").textContent =
+        "No se pudo cargar el estado";
+      document.getElementById("mc-players").textContent =
+        "Comprueba la conexión o la configuración de la API.";
+    });
+</script>
+
 </body>
 </html>
